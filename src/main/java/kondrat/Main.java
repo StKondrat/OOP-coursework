@@ -5,11 +5,15 @@ import kondrat.cli.CliParser;
 import kondrat.cli.Command;
 import kondrat.model.AggregatedRecord;
 import kondrat.service.Aggregator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.List;
 
 public class Main {
+    private static final Logger log = LoggerFactory.getLogger(Main.class);
+
     public static void main(String[] args) {
         try (AppFactory factory = new AppFactory()) {
             CliParser parser = factory.createCliParser();
@@ -21,7 +25,7 @@ public class Main {
 
             Aggregator aggregator = factory.createAggregator(options.file(), options.format());
             if (options.command() == Command.POLL) {
-                int count = aggregator.poll(options.requests(), options.mode());
+                int count = aggregator.poll(optiпше ons.requests(), options.mode());
                 System.out.println("Записано новых записей: " + count);
                 System.out.println("Файл: " + options.file());
             } else {
@@ -34,12 +38,11 @@ public class Main {
                 System.out.println("Всего записей: " + records.size());
             }
         } catch (IllegalArgumentException | IOException exception) {
-            System.err.println("Ошибка: " + exception.getMessage());
-            System.err.println("Справка: help");
+            log.error("Ошибка: {}. Справка: help", exception.getMessage());
             System.exit(1);
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
-            System.err.println("Получение данных прервано");
+            log.error("Получение данных прервано");
             System.exit(1);
         }
     }
