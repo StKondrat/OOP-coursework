@@ -38,22 +38,22 @@ public class AppFactory implements AutoCloseable {
         return new CliParser();
     }
 
-    public ApiSource createVatcomplySource() {
+    private ApiSource createVatcomplySource() {
         HttpTextClient http = new JdkHttpTextClient(client);
         return new VatcomplySource(http, mapper);
     }
 
-    public ApiSource createItunesSource() {
+    private ApiSource createItunesSource() {
         HttpTextClient http = new JdkHttpTextClient(client);
         return new ItunesSource(http, mapper);
     }
 
-    public ApiSource createSteamSource() {
+    private ApiSource createSteamSource() {
         HttpTextClient http = new JdkHttpTextClient(client);
         return new SteamSource(http, mapper);
     }
 
-    public RecordStorage createStorage(Path path, FileFormat format) {
+    private RecordStorage createStorage(Path path, FileFormat format) {
         return switch (format) {
             case JSON -> new JsonStorage(path, mapper);
             case CSV -> new CsvStorage(path, mapper);
