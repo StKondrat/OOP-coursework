@@ -25,7 +25,7 @@ public class Main {
 
             Aggregator aggregator = factory.createAggregator(options.file(), options.format());
             if (options.command() == Command.POLL) {
-                int count = aggregator.poll(optiпше ons.requests(), options.mode());
+                int count = aggregator.poll(options.requests(), options.mode());
                 System.out.println("Записано новых записей: " + count);
                 System.out.println("Файл: " + options.file());
             } else {
