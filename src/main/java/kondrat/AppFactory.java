@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import kondrat.http.HttpTextClient;
 import kondrat.http.JdkHttpTextClient;
-import kondrat.source.ApiSource;
 import kondrat.source.steam.SteamSource;
 import kondrat.source.itunes.ItunesSource;
 import kondrat.service.Aggregator;
@@ -38,21 +37,6 @@ public class AppFactory implements AutoCloseable {
         return new CliParser();
     }
 
-    private ApiSource createVatcomplySource() {
-        HttpTextClient http = new JdkHttpTextClient(client);
-        return new VatcomplySource(http, mapper);
-    }
-
-    private ApiSource createItunesSource() {
-        HttpTextClient http = new JdkHttpTextClient(client);
-        return new ItunesSource(http, mapper);
-    }
-
-    private ApiSource createSteamSource() {
-        HttpTextClient http = new JdkHttpTextClient(client);
-        return new SteamSource(http, mapper);
-    }
-
     private RecordStorage createStorage(Path path, FileFormat format) {
         return switch (format) {
             case JSON -> new JsonStorage(path, mapper);
@@ -61,8 +45,13 @@ public class AppFactory implements AutoCloseable {
     }
 
     public Aggregator createAggregator(Path path, FileFormat format) {
+        HttpTextClient http = new JdkHttpTextClient(client);
         return new Aggregator(
-                List.of(createVatcomplySource(), createItunesSource(), createSteamSource()),
+                List.of(
+                        new VatcomplySource(http, mapper),
+                        new ItunesSource(http, mapper),
+                        new SteamSource(http, mapper)
+                ),
                 createStorage(path, format)
         );
     }

@@ -56,7 +56,7 @@ public class Aggregator {
             } catch (HttpTimeoutException exception) {
                 result = "TIMEOUT message=" + exception.getMessage();
                 throw exception;
-            } catch (IOException | RuntimeException exception) {
+            } catch (IOException | IllegalArgumentException exception) {
                 result = "ERROR type=" + exception.getClass().getSimpleName()
                         + " message=" + exception.getMessage();
                 throw exception;

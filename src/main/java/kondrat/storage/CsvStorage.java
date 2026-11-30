@@ -76,10 +76,10 @@ public class CsvStorage implements RecordStorage {
                     throw new IOException("CSV-запись должна содержать четыре поля");
                 }
                 Map<String, String> params = mapper.readValue(
-                        row.get("params"), new TypeReference<Map<String, String>>() {}
+                        row.get("params"), new TypeReference<>() {}
                 );
                 Map<String, String> values = mapper.readValue(
-                        row.get("values"), new TypeReference<Map<String, String>>() {}
+                        row.get("values"), new TypeReference<>() {}
                 );
                 if (params == null || values == null) {
                     throw new IOException("Поля params и values должны содержать JSON-объекты");

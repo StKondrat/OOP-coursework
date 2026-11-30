@@ -37,7 +37,7 @@ public class JsonStorage implements RecordStorage {
     @Override
     public List<AggregatedRecord> read() throws IOException {
         String json = Files.readString(path, StandardCharsets.UTF_8);
-        List<AggregatedRecord> records = mapper.readValue(json, new TypeReference<List<AggregatedRecord>>() {});
+        List<AggregatedRecord> records = mapper.readValue(json, new TypeReference<>() {});
         if (records == null || records.contains(null)) {
             throw new IOException("JSON-файл должен содержать массив записей");
         }

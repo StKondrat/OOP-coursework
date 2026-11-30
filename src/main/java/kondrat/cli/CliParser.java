@@ -74,8 +74,13 @@ public class CliParser {
         } catch (IllegalArgumentException exception) {
             throw new IllegalArgumentException("Необходимо указать --mode=create или --mode=append", exception);
         }
+        Map<String, Map<String, String>> requests = parseRequests(required(options, "sources"), parameters);
+        return new CliOptions(command, format, mode, file, requests, null);
+    }
+
+    private Map<String, Map<String, String>> parseRequests(String sources, List<String> parameters) {
         Map<String, Map<String, String>> requests = new LinkedHashMap<>();
-        for (String name : required(options, "sources").split(",", -1)) {
+        for (String name : sources.split(",", -1)) {
             String source = name.strip();
             if (source.isEmpty() || requests.putIfAbsent(source, new LinkedHashMap<>()) != null) {
                 throw new IllegalArgumentException("Список --sources содержит пустое или повторяющееся имя");
@@ -98,9 +103,8 @@ public class CliParser {
                 throw new IllegalArgumentException("Повторяющийся параметр: " + source + "." + key);
             }
         }
-        requests.replaceAll((source, params) -> Map.copyOf(params));
-        return new CliOptions(command, format, mode, file,
-                Collections.unmodifiableMap(requests), null);
+        requests.replaceAll((_, params) -> Map.copyOf(params));
+        return Collections.unmodifiableMap(requests);
     }
 
     private String required(Map<String, String> options, String name) {

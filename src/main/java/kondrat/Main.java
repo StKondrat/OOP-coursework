@@ -14,7 +14,7 @@ import java.util.List;
 public class Main {
     private static final Logger log = LoggerFactory.getLogger(Main.class);
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         try (AppFactory factory = new AppFactory()) {
             CliParser parser = factory.createCliParser();
             CliOptions options = parser.parse(args);
@@ -39,11 +39,9 @@ public class Main {
             }
         } catch (IllegalArgumentException | IOException exception) {
             log.error("Ошибка: {}. Справка: help", exception.getMessage());
-            System.exit(1);
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             log.error("Получение данных прервано");
-            System.exit(1);
         }
     }
 }
