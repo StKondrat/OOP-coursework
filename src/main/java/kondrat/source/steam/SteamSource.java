@@ -29,27 +29,11 @@ public class SteamSource implements ApiSource {
     }
 
     @Override
-    public List<AggregatedRecord> fetch(Map<String, String> params)
+    public List<AggregatedRecord> fetch()
             throws IOException, InterruptedException {
-        for (String key : params.keySet()) {
-            if (!key.equals("appid") && !key.equals("count") && !key.equals("maxlength")) {
-                throw new IllegalArgumentException("Неизвестный параметр Steam: " + key);
-            }
-        }
-
-        int appid;
-        int count;
-        int maxlength;
-        try {
-            appid = Integer.parseInt(params.getOrDefault("appid", "570"));
-            count = Integer.parseInt(params.getOrDefault("count", "5"));
-            maxlength = Integer.parseInt(params.getOrDefault("maxlength", "300"));
-        } catch (NumberFormatException exception) {
-            throw new IllegalArgumentException("appid, count и maxlength должны быть целыми числами", exception);
-        }
-        if (appid <= 0 || count <= 0 || maxlength < 0) {
-            throw new IllegalArgumentException("appid и count должны быть положительными, maxlength — неотрицательным");
-        }
+        int appid = 730;
+        int count = 5;
+        int maxlength = 300;
 
         URI uri = URI.create("https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/"
                 + "?appid=" + appid + "&count=" + count + "&maxlength=" + maxlength);

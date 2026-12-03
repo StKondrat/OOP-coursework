@@ -30,24 +30,24 @@ public class Aggregator {
         this.storage = storage;
     }
 
-    public int poll(Map<String, Map<String, String>> requests, WriteMode mode)
+    public int poll(List<String> sourceNames, WriteMode mode)
             throws IOException, InterruptedException {
-        if (requests.isEmpty()) {
+        if (sourceNames.isEmpty()) {
             throw new IllegalArgumentException("Необходимо выбрать хотя бы один источник");
         }
-        for (String name : requests.keySet()) {
+        for (String name : sourceNames) {
             if (!sources.containsKey(name)) {
                 throw new IllegalArgumentException("Неизвестный источник: " + name);
             }
         }
 
         List<AggregatedRecord> records = new ArrayList<>();
-        for (var request : requests.entrySet()) {
-            ApiSource source = sources.get(request.getKey());
-            log.info("[START] {} params={}", source.name(), request.getValue());
+        for (String name : sourceNames) {
+            ApiSource source = sources.get(name);
+            log.info("[START] {}", name);
             String result = "ERROR";
             try {
-                List<AggregatedRecord> fetched = source.fetch(request.getValue());
+                List<AggregatedRecord> fetched = source.fetch();
                 records.addAll(fetched);
                 result = "OK records=" + fetched.size();
             } catch (InterruptedException exception) {
@@ -61,7 +61,7 @@ public class Aggregator {
                         + " message=" + exception.getMessage();
                 throw exception;
             } finally {
-                log.info("[END] {} params={} {}", source.name(), request.getValue(), result);
+                log.info("[END] {} {}", name, result);
             }
         }
         storage.write(records, mode);

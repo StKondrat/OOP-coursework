@@ -10,7 +10,6 @@ import java.net.URI;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 public class VatcomplySource implements ApiSource {
@@ -28,18 +27,9 @@ public class VatcomplySource implements ApiSource {
     }
 
     @Override
-    public List<AggregatedRecord> fetch(Map<String, String> params)
+    public List<AggregatedRecord> fetch()
             throws IOException, InterruptedException {
-        for (String key : params.keySet()) {
-            if (!key.equals("base")) {
-                throw new IllegalArgumentException("Неизвестный параметр VATcomply: " + key);
-            }
-        }
-
-        String base = params.getOrDefault("base", "USD").toUpperCase(Locale.ROOT);
-        if (!base.matches("[A-Z]{3}")) {
-            throw new IllegalArgumentException("base должен содержать три латинские буквы");
-        }
+        String base = "USD";
 
         URI uri = URI.create("https://api.vatcomply.com/rates?base=" + base);
         String json = http.get(uri);

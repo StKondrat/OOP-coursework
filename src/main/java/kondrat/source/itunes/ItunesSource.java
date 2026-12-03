@@ -12,7 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -31,31 +30,11 @@ public class ItunesSource implements ApiSource {
     }
 
     @Override
-    public List<AggregatedRecord> fetch(Map<String, String> params)
+    public List<AggregatedRecord> fetch()
             throws IOException, InterruptedException {
-        for (String key : params.keySet()) {
-            if (!key.equals("term") && !key.equals("limit") && !key.equals("country")) {
-                throw new IllegalArgumentException("Неизвестный параметр iTunes: " + key);
-            }
-        }
-
-        String term = params.getOrDefault("term", "Metallica").strip();
-        if (term.isBlank()) {
-            throw new IllegalArgumentException("Поисковая фраза iTunes не должна быть пустой");
-        }
-        String country = params.getOrDefault("country", "US").toUpperCase(Locale.ROOT);
-        if (!country.matches("[A-Z]{2}")) {
-            throw new IllegalArgumentException("country должен содержать две латинские буквы");
-        }
-        int limit;
-        try {
-            limit = Integer.parseInt(params.getOrDefault("limit", "5"));
-        } catch (NumberFormatException exception) {
-            throw new IllegalArgumentException("limit должен быть целым числом от 1 до 200", exception);
-        }
-        if (limit < 1 || limit > 200) {
-            throw new IllegalArgumentException("limit должен быть от 1 до 200");
-        }
+        String term = "Ноггано";
+        String country = "RU";
+        int limit = 5;
 
         String encodedTerm = URLEncoder.encode(term, StandardCharsets.UTF_8);
         URI uri = URI.create("https://itunes.apple.com/search?term=" + encodedTerm

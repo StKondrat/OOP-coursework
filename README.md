@@ -54,7 +54,6 @@ java -jar target/app.jar help
 | `--format` | `poll`, `show` | Да | Формат файла: `json` или `csv` |
 | `--mode` | `poll` | Да | `create` — заменить файл; `append` — добавить записи |
 | `--file` | `poll`, `show` | Нет | Путь к файлу; по умолчанию `data.json` или `data.csv` |
-| `--param` | `poll` | Нет | Параметр API в виде `источник.ключ=значение`; флаг можно повторять |
 | `--source` | `show` | Нет | Показать записи одного источника |
 
 ## Опрос API
@@ -71,7 +70,7 @@ java -jar target/app.jar poll --sources=steam,itunes,vatcomply --format=json --m
 Параметр `--file` задаёт путь; без него используются `data.json` или `data.csv`.
 
 ```bash
-java -jar target/app.jar poll --sources=vatcomply --format=csv --mode=create --file=results/rates.csv --param=vatcomply.base=EUR
+java -jar target/app.jar poll --sources=vatcomply --format=csv --mode=create --file=results/rates.csv
 ```
 
 `create` заменяет содержимое целевого файла новыми результатами.
@@ -79,16 +78,10 @@ java -jar target/app.jar poll --sources=vatcomply --format=csv --mode=create --f
 Для обоих форматов дозапись выполняется через чтение старых записей и перезапись объединённого набора.
 
 ```bash
-java -jar target/app.jar poll --sources=steam --format=json --mode=append --file=results/news.json --param=steam.appid=730 --param=steam.count=2
+java -jar target/app.jar poll --sources=steam --format=json --mode=append --file=results/news.json
 ```
 
-Параметры источника передаются повторяемым флагом `--param=источник.параметр=значение`.
-Параметры можно задавать только для источников, выбранных через `--sources`.
-Если значение содержит пробелы, весь аргумент заключается в кавычки:
-
-```bash
-java -jar target/app.jar poll --sources=itunes --format=json --mode=create "--param=itunes.term=Pink Floyd" --param=itunes.limit=3
-```
+Источники используют параметры запроса по умолчанию, указанные ниже в описании API.
 
 ## Просмотр файла
 
@@ -101,7 +94,7 @@ java -jar target/app.jar show --format=csv --file=results/rates.csv
 ```
 
 Без `--source` выводятся все записи. Если совпадений нет, выводится количество 0.
-Команда `show` не принимает `--sources`, `--mode` и `--param`.
+Команда `show` не принимает `--sources` и `--mode`.
 
 ## Выбранные API
 
@@ -114,24 +107,24 @@ java -jar target/app.jar show --format=csv --file=results/rates.csv
 - Документация: [Steam ISteamNews](https://partner.steamgames.com/doc/webapi/ISteamNews)
 - Метод: `GET https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/`
 - Параметры адаптера: `appid`, `count`, `maxlength`.
-- По умолчанию: `appid=570`, `count=5`, `maxlength=300`.
+- Counter-Strike 2: `appid=730`, `count=5`, `maxlength=300`.
 - Ответ: объект `appnews` и массив `newsitems` с заголовками, текстом, ссылками и датами.
 - Одна общая запись соответствует одной новости.
 - `maxlength=0` запрашивает полный текст.
 
-Пример: `?appid=570&count=5&maxlength=300`.
+Пример: `?appid=730&count=5&maxlength=300`.
 
 ### iTunes
 
 - Документация: [iTunes Search API](https://performance-partners.apple.com/search-api)
 - Метод: `GET https://itunes.apple.com/search`
 - Параметры адаптера: `term`, `country`, `limit`; `entity=song` задаётся адаптером.
-- По умолчанию: `term=Metallica`, `country=US`, `limit=5`.
+- По умолчанию: `term=Ноггано`, `country=RU`, `limit=5`.
 - Ответ: `resultCount`, массив `results` с названиями треков, исполнителями, альбомами и ссылками.
 - Одна общая запись соответствует одному треку.
 - `limit` — целое число от 1 до 200; отсутствие результатов является допустимым ответом.
 
-Пример: `?term=Queen&entity=song&country=US&limit=5`.
+Пример: `?term=%D0%9D%D0%BE%D0%B3%D0%B3%D0%B0%D0%BD%D0%BE&entity=song&country=RU&limit=5`.
 
 ### VATcomply
 
@@ -236,17 +229,16 @@ Main → Aggregator → ApiSource → HttpTextClient
 ## Логирование
 
 Логи опросов находятся в `logs/app.log`, относительно рабочей папки запуска.
-Для каждого опроса записываются `[START]` и `[END]`, переданные параметры и результат:
+Для каждого опроса записываются `[START]` и `[END]`, имя источника и результат:
 `OK`, `ERROR`, `TIMEOUT` или `INTERRUPTED`. Время содержит миллисекунды.
-Пример успешного опроса с явно переданным `base` (время и количество записей условные):
+Пример успешного опроса VATcomply (время и количество записей условные):
 
 ```text
-2026-11-20 13:00:00.120 INFO  [START] vatcomply params={base=USD}
-2026-11-20 13:00:00.415 INFO  [END] vatcomply params={base=USD} OK records=30
+2026-11-20 13:00:00.120 INFO  [START] vatcomply
+2026-11-20 13:00:00.415 INFO  [END] vatcomply OK records=30
 ```
 
-В логах указываются параметры, переданные через CLI; если их нет, выводится `params={}`.
-В сохранённых записях `params` уже содержит параметры с учётом значений по умолчанию.
+В сохранённых записях `params` содержит значения, которые источник подставил в запрос.
 Логи записываются только в файл. Старые логи сохраняются.
 Путь можно изменить системным свойством Java:
 
