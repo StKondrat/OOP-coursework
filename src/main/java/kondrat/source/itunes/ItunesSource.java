@@ -36,6 +36,15 @@ public class ItunesSource implements ApiSource {
         String country = "RU";
         int limit = 5;
 
+        ItunesResponse response = loadResponse(term, country, limit);
+        Map<String, String> requestParams = Map.of(
+                "term", term, "country", country, "limit", Integer.toString(limit)
+        );
+        return toRecords(response, requestParams);
+    }
+
+    private ItunesResponse loadResponse(String term, String country, int limit)
+            throws IOException, InterruptedException {
         String encodedTerm = URLEncoder.encode(term, StandardCharsets.UTF_8);
         URI uri = URI.create("https://itunes.apple.com/search?term=" + encodedTerm
                 + "&entity=song&country=" + country + "&limit=" + limit);
@@ -45,11 +54,12 @@ public class ItunesSource implements ApiSource {
                 || response.resultCount() < 0 || response.results() == null) {
             throw new IOException("Некорректный ответ iTunes");
         }
+        return response;
+    }
 
+    private List<AggregatedRecord> toRecords(ItunesResponse response, Map<String, String> requestParams)
+            throws IOException {
         Instant fetchedAt = Instant.now();
-        Map<String, String> requestParams = Map.of(
-                "term", term, "country", country, "limit", Integer.toString(limit)
-        );
         List<AggregatedRecord> records = new ArrayList<>();
         for (ItunesResponse.Track track : response.results()) {
             if (track == null || track.trackId() == null

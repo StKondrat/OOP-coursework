@@ -31,6 +31,13 @@ public class VatcomplySource implements ApiSource {
             throws IOException, InterruptedException {
         String base = "USD";
 
+        VatcomplyResponse response = loadResponse(base);
+        Map<String, String> requestParams = Map.of("base", base);
+        return toRecords(response, requestParams);
+    }
+
+    private VatcomplyResponse loadResponse(String base)
+            throws IOException, InterruptedException {
         URI uri = URI.create("https://api.vatcomply.com/rates?base=" + base);
         String json = http.get(uri);
         VatcomplyResponse response = mapper.readValue(json, VatcomplyResponse.class);
@@ -39,9 +46,12 @@ public class VatcomplySource implements ApiSource {
                 || !base.equals(response.base())) {
             throw new IOException("Некорректный ответ VATcomply");
         }
+        return response;
+    }
 
+    private List<AggregatedRecord> toRecords(VatcomplyResponse response, Map<String, String> requestParams)
+            throws IOException {
         Instant fetchedAt = Instant.now();
-        Map<String, String> requestParams = Map.of("base", base);
         List<AggregatedRecord> records = new ArrayList<>();
 
         for (var entry : response.rates().entrySet()) {

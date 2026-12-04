@@ -35,6 +35,17 @@ public class SteamSource implements ApiSource {
         int count = 5;
         int maxlength = 300;
 
+        SteamResponse response = loadResponse(appid, count, maxlength);
+        Map<String, String> requestParams = Map.of(
+                "appid", Integer.toString(appid),
+                "count", Integer.toString(count),
+                "maxlength", Integer.toString(maxlength)
+        );
+        return toRecords(response, requestParams);
+    }
+
+    private SteamResponse loadResponse(int appid, int count, int maxlength)
+            throws IOException, InterruptedException {
         URI uri = URI.create("https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/"
                 + "?appid=" + appid + "&count=" + count + "&maxlength=" + maxlength);
         String json = http.get(uri);
@@ -44,13 +55,12 @@ public class SteamSource implements ApiSource {
                 || response.appnews().newsitems() == null) {
             throw new IOException("Некорректный ответ Steam");
         }
+        return response;
+    }
 
+    private List<AggregatedRecord> toRecords(SteamResponse response, Map<String, String> requestParams)
+            throws IOException {
         Instant fetchedAt = Instant.now();
-        Map<String, String> requestParams = Map.of(
-                "appid", Integer.toString(appid),
-                "count", Integer.toString(count),
-                "maxlength", Integer.toString(maxlength)
-        );
         List<AggregatedRecord> records = new ArrayList<>();
         for (SteamResponse.NewsItem news : response.appnews().newsitems()) {
             if (news == null || news.gid() == null || news.title() == null
@@ -64,7 +74,7 @@ public class SteamSource implements ApiSource {
                 throw new IOException("Некорректная дата новости Steam", exception);
             }
             Map<String, String> values = Map.of(
-                    "appid", Integer.toString(appid),
+                    "appid", response.appnews().appid().toString(),
                     "gid", news.gid(),
                     "title", news.title(),
                     "url", news.url(),
