@@ -43,29 +43,34 @@ public class Aggregator {
 
         List<AggregatedRecord> records = new ArrayList<>();
         for (String name : sourceNames) {
-            ApiSource source = sources.get(name);
-            log.info("[START] {}", name);
-            String result = "ERROR";
-            try {
-                List<AggregatedRecord> fetched = source.fetch();
-                records.addAll(fetched);
-                result = "OK records=" + fetched.size();
-            } catch (InterruptedException exception) {
-                result = "INTERRUPTED";
-                throw exception;
-            } catch (HttpTimeoutException exception) {
-                result = "TIMEOUT message=" + exception.getMessage();
-                throw exception;
-            } catch (IOException | IllegalArgumentException exception) {
-                result = "ERROR type=" + exception.getClass().getSimpleName()
-                        + " message=" + exception.getMessage();
-                throw exception;
-            } finally {
-                log.info("[END] {} {}", name, result);
-            }
+            records.addAll(fetchWithLogging(name));
         }
         storage.write(records, mode);
         return records.size();
+    }
+
+    private List<AggregatedRecord> fetchWithLogging(String name)
+            throws IOException, InterruptedException {
+        ApiSource source = sources.get(name);
+        log.info("[START] {}", name);
+        String result = "ERROR";
+        try {
+            List<AggregatedRecord> fetched = source.fetch();
+            result = "OK records=" + fetched.size();
+            return fetched;
+        } catch (InterruptedException exception) {
+            result = "INTERRUPTED";
+            throw exception;
+        } catch (HttpTimeoutException exception) {
+            result = "TIMEOUT message=" + exception.getMessage();
+            throw exception;
+        } catch (IOException | IllegalArgumentException exception) {
+            result = "ERROR type=" + exception.getClass().getSimpleName()
+                    + " message=" + exception.getMessage();
+            throw exception;
+        } finally {
+            log.info("[END] {} {}", name, result);
+        }
     }
 
     public List<AggregatedRecord> read() throws IOException {
